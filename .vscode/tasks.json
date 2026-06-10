@@ -1,0 +1,113 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "checkpointNote",
+      "type": "promptString",
+      "description": "Nota corta para el checkpoint antes de cerrar",
+      "default": "cierre de sesion"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "PIO: Build",
+      "type": "shell",
+      "command": "pio",
+      "args": [
+        "run"
+      ],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "PIO: Upload",
+      "type": "shell",
+      "command": "pio",
+      "args": [
+        "run",
+        "-t",
+        "upload"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "PIO: Monitor",
+      "type": "shell",
+      "command": "pio",
+      "args": [
+        "device",
+        "monitor",
+        "-b",
+        "115200"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "PIO: Upload + Monitor",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "PIO: Upload",
+        "PIO: Monitor"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Checkpoint: Save Session Before Close",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/tools/checkpoint/save_session.ps1",
+        "-Note",
+        "${input:checkpointNote}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Checkpoint: Save Session + Push",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/tools/checkpoint/save_and_push_session.ps1",
+        "-Note",
+        "${input:checkpointNote}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "TX: Upload With Git Checkpoint",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/tools/tx/upload_tx_with_git.ps1",
+        "-Note",
+        "${input:checkpointNote}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+  ]
+}
